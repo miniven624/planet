@@ -13,4 +13,5 @@ let galIndex=2;function show(g){galIndex=Object.keys(data).indexOf(g);document.q
 map.innerHTML=data[g].map((n,i)=>{let a=i/data[g].length*Math.PI*2-Math.PI/2,x=50+Math.cos(a)*38,y=50+Math.sin(a)*38,c=colors[i%colors.length];
 return `<a class="planet ${(done.has(galIndex+'-'+i)||[...done].some(d=>d.includes(n)||n.includes(d)))?'done':''}" style="left:${x}%;top:${y}%;color:${c}" href="course.html?lesson=${galIndex}-${i}"><img class="orb" src="planets/${['animal','fruit','cake'][galIndex]}${i}.png" alt=""><div class="name">${(done.has(galIndex+'-'+i)||[...done].some(d=>d.includes(n)||n.includes(d)))?'⭐':'🌑'} ${n}</div></a>`}).join('')}
 gals.innerHTML=Object.keys(data).map(g=>`<button class="gal" onclick="show('${g}')">${g}</button>`).join('');show('網路安全星系');
+const _id=localStorage.getItem('planetStudentId');if(_id&&!sessionStorage.getItem('synced')){sessionStorage.setItem('synced','1');fetch('https://teaching-backend.fiven-be9.workers.dev/planet?id='+encodeURIComponent(_id)).then(r=>r.json()).then(d=>{localStorage.setItem('planetDone:'+_id,JSON.stringify(d));location.reload()}).catch(()=>{})}
 </script></html>

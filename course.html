@@ -6,8 +6,8 @@ const cats=[
 {name:'資訊倫理',desc:'會分辨、懂禮貌、保護自己',cls:'p2',items:['網路識讀','網路詐騙與角色','網路謠言與霸凌','網路交友','網路資料保護']},
 {name:'網路安全',desc:'保護資料，也尊重別人的作品',cls:'p3',items:['網路安全基本觀念','網路著作權','個人資料保密','網路交流禮儀','電腦病毒防護','反色情、反詐騙','勿做網路的奴隸']}];
 const app=document.getElementById('app');
-function home(){app.innerHTML=`<h1>🪐 資訊安全星球</h1><p class="sub">選一個星系，飛去小星球看影片、玩測驗！</p><section class="galaxies">${cats.map((c,i)=>`<button class="galaxy" onclick="cat(${i})"><div class="planet ${c.cls}"></div><h2>${c.name}星系</h2><p>${c.desc}</p><p>${c.items.length} 顆小星球</p></button>`).join('')}</section>`}
-function cat(i){const c=cats[i];app.innerHTML=`<div class="top"><button class="btn" onclick="home()">← 回星系入口</button><h1 style="font-size:44px">${c.name}星系</h1><span></span></div><p class="sub">點一顆小星球開始探險</p><section class="subs">${c.items.map((x,j)=>{const ready=true;return `<button class="subplanet ${ready?'':'soon'}" onclick="${ready?`video('${i}-${j}')`:`soon('${x}')`}"><div class="mini"></div><h3>${x}</h3>${ready?'<span class="tag">▶ 影片＋測驗</span>':'<span>待製作</span>'}</button>`}).join('')}</section>`}
+function home(){location.href='index.html'}
+function cat(i){location.href='index.html'}
 function soon(x){alert(x+'：這一顆先留位置，之後再放影片和我們設計的生活情境測驗🌼')}
 
 const LESSONS={

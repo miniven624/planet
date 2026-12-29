@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資訊安全星球老師後台預覽</title>
+<style>body{font-family:system-ui;background:#fff7fb;margin:0;padding:clamp(12px,3vw,32px);color:#333}h1{font-size:clamp(26px,4vw,44px)}select,button{font-size:20px;padding:10px 18px;border-radius:14px}.card{background:#fff;border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 4px 20px #0001}table{width:100%;border-collapse:collapse;font-size:clamp(15px,2vw,20px)}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}.bar{background:#eee;border-radius:99px;height:16px}.bar i{display:block;height:100%;background:#ffb3c6;border-radius:99px}</style>
+<h1>🌼 資訊安全星球老師後台（預覽）</h1>
+<p>老師單一登入後，選班級看全班完成情況。</p>
+<select id="cls" onchange="render()"><option>410</option><option selected>411</option><option>412</option><option>413</option></select>
+<div class="card" id="sum"></div><div class="card"><table><thead><tr><th>座號</th><th>姓名</th><th>完成星球</th><th>進度</th><th>還沒亮</th></tr></thead><tbody id="tb"></tbody></table></div>
+<script>
+const fake={'411':[[1,'小安',22],[2,'小庭',18],[25,'小宇',9],[26,'小晴',0]],'410':[[1,'小明',12]],'412':[[1,'小華',20]],'413':[[1,'小美',15]]};
+function render(){const c=document.getElementById('cls').value,rows=fake[c]||[];document.getElementById('sum').innerHTML=`<b>${c} 班</b>　已登入 ${rows.length} 人　平均完成 ${(rows.reduce((a,r)=>a+r[2],0)/rows.length).toFixed(1)} / 22 顆`;
+document.getElementById('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]} / 22</td><td><div class="bar"><i style="width:${r[2]/22*100}%"></i></div></td><td>${22-r[2]} 顆</td></tr>`).join('')}
+render();
+</script>

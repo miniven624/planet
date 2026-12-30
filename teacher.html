@@ -6,7 +6,7 @@ const API='https://teaching-backend.fiven-be9.workers.dev';
 let q=new URLSearchParams(location.search);
 if(q.get('openid.mode')==='id_res'){localStorage.planetTeacher=JSON.stringify({name:q.get('openid.sreg.fullname')||'',email:q.get('openid.sreg.email')||'',id:q.get('openid.sreg.postcode')||''});history.replaceState({},'',location.pathname)}
 let teacher=JSON.parse(localStorage.planetTeacher||'null');
-function login(){let r=location.origin+location.pathname;let u='https://openid.ntpc.edu.tw/OpenId/Provider?openid.ns='+encodeURIComponent('http://specs.openid.net/auth/2.0')+'&openid.mode=checkid_setup&openid.return_to='+encodeURIComponent(r)+'&openid.realm='+encodeURIComponent(location.origin)+['nickname','fullname','email','postcode','country','language','timezone'].map(f=>'&openid.sreg.required='+f).join('')+'&openid.ns.sreg='+encodeURIComponent('http://openid.net/extensions/sreg/1.1');location.href=u}
+function login(){const u=new URL('https://openid.ntpc.edu.tw/OpenId/Provider');const q={'openid.ns':'http://specs.openid.net/auth/2.0','openid.mode':'checkid_setup','openid.claimed_id':'http://specs.openid.net/auth/2.0/identifier_select','openid.identity':'http://specs.openid.net/auth/2.0/identifier_select','openid.return_to':location.origin+location.pathname,'openid.realm':location.origin,'openid.ns.sreg':'http://openid.net/extensions/sreg/1.1','openid.sreg.required':'nickname,fullname,email,postcode,country,language,timezone'};Object.entries(q).forEach(([k,v])=>u.searchParams.set(k,v));location.href=u}
 async function render(){
  let app=document.getElementById('app');
  if(!teacher){app.innerHTML='<div class=card><p style=font-size:22px>老師請先單一登入，登入後選自己教的班級，只看自己班學生。</p><button onclick=login()>老師單一登入</button></div>';return}

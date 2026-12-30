@@ -12,14 +12,14 @@ async function render(){
  if(!teacher){app.innerHTML='<div class=card><p style=font-size:22px>老師請先單一登入，登入後選自己教的班級，只看自己班學生。</p><button onclick=login()>老師單一登入</button></div>';return}
  let my=JSON.parse(localStorage['planetTeacherClasses:'+teacher.id]||'[]');
  let classes=['410','411','412','413'];
- app.innerHTML=`<div class=card><h2>👩‍🏫 ${teacher.name} 老師</h2><p>選你教的班級：</p>${classes.map(c=>`<label><input type=checkbox value=${c} ${my.includes(c)?'checked':''} onchange=saveClasses()> ${c}班</label>`).join('')} <button onclick="localStorage.removeItem('planetTeacher');location.reload()">登出</button></div><div class=card id=list>載入學生資料中…</div>`;
- load(my);
+ app.innerHTML=`<div class=card><h2>👩‍🏫 ${teacher.name} 老師</h2><p>直接檢視學生完成進度🌼</p> <button onclick="localStorage.removeItem('planetTeacher');location.reload()">登出</button></div><div class=card id=list>載入學生資料中…</div>`;
+ load(classes);
 }
 function saveClasses(){let my=[...document.querySelectorAll('input:checked')].map(x=>x.value);localStorage['planetTeacherClasses:'+teacher.id]=JSON.stringify(my);load(my)}
 async function load(my){
- let el=document.getElementById('list');if(!my.length){el.textContent='先選班級唷🌼';return}
+ let el=document.getElementById('list');
  try{let r=await fetch(API+'/planet-list');let data=await r.json();let rows=data.filter(s=>my.some(c=>String(s.cls).includes(c)));
- el.innerHTML=rows.length?`<table><tr><th>班級座號</th><th>姓名</th><th>完成星球</th><th>進度</th></tr>${rows.map(s=>`<tr><td>${s.cls}</td><td>${s.name}</td><td>${(s.done||[]).length}/22</td><td><div class=bar><i style="width:${(s.done||[]).length/22*100}%"></i></div></td></tr>`).join('')}</table>`:'目前自己班還沒有學生同步資料，學生登入星球完成後會出現🌼';
+ el.innerHTML=rows.length?`<p style=font-size:22px>共 ${rows.length} 位學生，平均完成 ${(rows.reduce((a,s)=>(a+(s.done||[]).length),0)/rows.length).toFixed(1)}/22 顆星球</p><table><tr><th>班級座號</th><th>姓名</th><th>完成星球</th><th>進度</th></tr>${rows.map(s=>`<tr><td>${s.cls}</td><td>${s.name}</td><td>${(s.done||[]).length}/22</td><td><div class=bar><i style="width:${(s.done||[]).length/22*100}%"></i></div></td></tr>`).join('')}</table>`:'目前自己班還沒有學生同步資料，學生登入星球完成後會出現🌼';
  }catch(e){el.textContent='後台資料還沒接通，學生同步完成後會顯示🌼'}
 }
 render();

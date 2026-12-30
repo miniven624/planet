@@ -1,0 +1,26 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>資訊安全星球・老師後台</title>
+<style>body{font-family:'Microsoft JhengHei',sans-serif;background:#fff7fa;margin:0;padding:20px;color:#5b3a4a}h1{font-size:clamp(28px,5vw,44px)}button{font-size:20px;padding:12px 22px;border-radius:999px;border:0;background:#EF8FB5;color:#fff;cursor:pointer}.card{background:#fff;border-radius:24px;padding:20px;margin:16px 0}table{width:100%;border-collapse:collapse;font-size:20px}td,th{padding:10px;border-bottom:1px solid #f3c}.bar{background:#ffe3ee;border-radius:999px;height:18px}.bar i{display:block;background:#EF8FB5;height:18px;border-radius:999px}label{font-size:22px;margin-right:16px}</style>
+<h1>🌍 資訊安全星球・老師後台</h1><div id=app></div>
+<script>
+const API='https://teaching-backend.fiven-be9.workers.dev';
+let q=new URLSearchParams(location.search);
+if(q.get('openid.mode')==='id_res'){localStorage.planetTeacher=JSON.stringify({name:q.get('openid.sreg.fullname')||'',email:q.get('openid.sreg.email')||'',id:q.get('openid.sreg.postcode')||''});history.replaceState({},'',location.pathname)}
+let teacher=JSON.parse(localStorage.planetTeacher||'null');
+function login(){let r=location.origin+location.pathname;let u='https://openid.ntpc.edu.tw/OpenId/Provider?openid.ns='+encodeURIComponent('http://specs.openid.net/auth/2.0')+'&openid.mode=checkid_setup&openid.return_to='+encodeURIComponent(r)+'&openid.realm='+encodeURIComponent(location.origin)+['nickname','fullname','email','postcode','country','language','timezone'].map(f=>'&openid.sreg.required='+f).join('')+'&openid.ns.sreg='+encodeURIComponent('http://openid.net/extensions/sreg/1.1');location.href=u}
+async function render(){
+ let app=document.getElementById('app');
+ if(!teacher){app.innerHTML='<div class=card><p style=font-size:22px>老師請先單一登入，登入後選自己教的班級，只看自己班學生。</p><button onclick=login()>老師單一登入</button></div>';return}
+ let my=JSON.parse(localStorage['planetTeacherClasses:'+teacher.id]||'[]');
+ let classes=['410','411','412','413'];
+ app.innerHTML=`<div class=card><h2>👩‍🏫 ${teacher.name} 老師</h2><p>選你教的班級：</p>${classes.map(c=>`<label><input type=checkbox value=${c} ${my.includes(c)?'checked':''} onchange=saveClasses()> ${c}班</label>`).join('')} <button onclick="localStorage.removeItem('planetTeacher');location.reload()">登出</button></div><div class=card id=list>載入學生資料中…</div>`;
+ load(my);
+}
+function saveClasses(){let my=[...document.querySelectorAll('input:checked')].map(x=>x.value);localStorage['planetTeacherClasses:'+teacher.id]=JSON.stringify(my);load(my)}
+async function load(my){
+ let el=document.getElementById('list');if(!my.length){el.textContent='先選班級唷🌼';return}
+ try{let r=await fetch(API+'/planet-list');let data=await r.json();let rows=data.filter(s=>my.some(c=>String(s.cls).includes(c)));
+ el.innerHTML=rows.length?`<table><tr><th>班級座號</th><th>姓名</th><th>完成星球</th><th>進度</th></tr>${rows.map(s=>`<tr><td>${s.cls}</td><td>${s.name}</td><td>${(s.done||[]).length}/22</td><td><div class=bar><i style="width:${(s.done||[]).length/22*100}%"></i></div></td></tr>`).join('')}</table>`:'目前自己班還沒有學生同步資料，學生登入星球完成後會出現🌼';
+ }catch(e){el.textContent='後台資料還沒接通，學生同步完成後會顯示🌼'}
+}
+render();
+</script></html>

@@ -18,7 +18,7 @@ async function render(){
 function saveClasses(){let my=[...document.querySelectorAll('input:checked')].map(x=>x.value);localStorage['planetTeacherClasses:'+teacher.id]=JSON.stringify(my);load(my)}
 async function load(my){
  let el=document.getElementById('list');
- try{let r=await fetch(API+'/planet-list');let data=await r.json();let rows=data.filter(s=>my.some(c=>String(s.cls).includes(c)));
+ try{let r=await fetch(API+'/planet-list');let data=await r.json();let rows=data;
  el.innerHTML=rows.length?`<p style=font-size:22px>共 ${rows.length} 位學生，平均完成 ${(rows.reduce((a,s)=>(a+(s.done||[]).length),0)/rows.length).toFixed(1)}/22 顆星球</p><table><tr><th>班級座號</th><th>姓名</th><th>完成星球</th><th>進度</th></tr>${rows.map(s=>`<tr><td>${s.cls}</td><td>${s.name}</td><td>${(s.done||[]).length}/22</td><td><div class=bar><i style="width:${(s.done||[]).length/22*100}%"></i></div></td></tr>`).join('')}</table>`:'目前自己班還沒有學生同步資料，學生登入星球完成後會出現🌼';
  }catch(e){el.textContent='後台資料還沒接通，學生同步完成後會顯示🌼'}
 }

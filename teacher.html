@@ -11,7 +11,7 @@ async function render(){
  let app=document.getElementById('app');
  if(!teacher){app.innerHTML='<div class=card><p style=font-size:22px>老師請先單一登入，登入後選自己教的班級，只看自己班學生。</p><button onclick=login()>老師單一登入</button></div>';return}
  let my=JSON.parse(localStorage['planetTeacherClasses:'+teacher.id]||'[]');
- let classes=['410','411','412','413'];
+ let classes=['301','311','312','410','411','412','413'];
  app.innerHTML=`<div class=card><h2>👩‍🏫 ${teacher.name} 老師</h2><p>直接檢視學生完成進度🌼</p> <button onclick="localStorage.removeItem('planetTeacher');location.reload()">登出</button></div><div class=card id=list>載入學生資料中…</div>`;
  load(classes);
 }

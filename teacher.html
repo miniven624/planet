@@ -18,9 +18,10 @@ async function render(){
 function saveClasses(){let my=[...document.querySelectorAll('input:checked')].map(x=>x.value);localStorage['planetTeacherClasses:'+teacher.id]=JSON.stringify(my);load(my)}
 async function load(my){
  let el=document.getElementById('list');
- try{let r=await fetch(API+'/planet-list');let data=await r.json();let rows=data;
- el.innerHTML=rows.length?`<p style=font-size:22px>共 ${rows.length} 位學生，平均完成 ${(rows.reduce((a,s)=>(a+(s.done||[]).length),0)/rows.length).toFixed(1)}/22 顆星球</p><table><tr><th>班級座號</th><th>姓名</th><th>完成星球</th><th>進度</th></tr>${rows.map(s=>`<tr><td>${s.cls}</td><td>${s.name}</td><td>${(s.done||[]).length}/22</td><td><div class=bar><i style="width:${(s.done||[]).length/22*100}%"></i></div></td></tr>`).join('')}</table>`:'目前自己班還沒有學生同步資料，學生登入星球完成後會出現🌼';
+ try{let r=await fetch(API+'/planet-list');let data=await r.json();let rows=data.filter(s=>/^0[1-6]\d{4}$/.test(String(s.cls)));window._rows=rows;
+ el.innerHTML=rows.length?`<p style=font-size:22px>共 ${rows.length} 位學生，平均完成 ${(rows.reduce((a,s)=>(a+(s.done||[]).length),0)/rows.length).toFixed(1)}/22 顆星球</p><table><tr><th onclick=sortRows('cls') style=cursor:pointer>班級座號 ⇅</th><th onclick=sortRows('name') style=cursor:pointer>姓名 ⇅</th><th onclick=sortRows('done') style=cursor:pointer>完成星球 ⇅</th><th onclick=sortRows('done') style=cursor:pointer>進度 ⇅</th></tr>${rows.map(s=>`<tr><td>${String(s.cls).replace(/^0(\d)(\d\d)(\d\d)$/,'$1年$2班$3號')}</td><td>${s.name}</td><td>${(s.done||[]).length}/22</td><td><div class=bar><i style="width:${(s.done||[]).length/22*100}%"></i></div></td></tr>`).join('')}</table>`:'目前自己班還沒有學生同步資料，學生登入星球完成後會出現🌼';
  }catch(e){el.textContent='後台資料還沒接通，學生同步完成後會顯示🌼'}
 }
+let _dir=1;function sortRows(k){_dir*=-1;window._rows.sort((a,b)=>k==='done'?((a.done||[]).length-(b.done||[]).length)*_dir:String(a[k]).localeCompare(String(b[k]),'zh-Hant')*_dir);let tb=document.querySelector('table');let rows=window._rows;tb.innerHTML=tb.rows[0].outerHTML+rows.map(s=>`<tr><td>${String(s.cls).replace(/^0(\d)(\d\d)(\d\d)$/,'$1年$2班$3號')}</td><td>${s.name}</td><td>${(s.done||[]).length}/22</td><td><div class=bar><i style="width:${(s.done||[]).length/22*100}%"></i></div></td></tr>`).join('')}
 render();
 </script></html>
